@@ -92,17 +92,18 @@ def run_app():
     )
     velocity = st.selectbox("Initial velocity", options=[15, 25, 40], index=1)
 
-    gravity_options = {"Earth": 9.81}
+    gravity_options = {"Earth": 9.81, "Moon": 1.625}
     gravity_name = st.selectbox("Gravity", options=list(gravity_options.keys()), index=0)
     gravity = gravity_options[gravity_name]
     step = .1
 
     col1, col2 = st.columns(2)
     simulate = col1.button("Simulate")
+    crazy_simulate = col1.button("Crazy Simulate")
 
-    if simulate:
+    if simulate or crazy_simulate:
         angle_rad = radians(angle_deg)
-        ball = Superball(0)
+        ball = Cannonball(0) if simulate else Superball(0)
         xs, ys = ball.shoot(angle_rad, velocity, gravity, step)
 
         if not xs:
