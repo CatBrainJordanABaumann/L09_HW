@@ -6,6 +6,10 @@ import streamlit as st
 import random
 
 
+class Print_Iface:
+    def activate(self, x, y):
+        print(f'Cannonball has coordinate ({x}, {y})')
+
 ## Represent a cannonball, tracking its position and velocity.
 #
 class Cannonball:
@@ -17,6 +21,7 @@ class Cannonball:
         self._y = 0
         self._vx = 0
         self._vy = 0
+        self.print_iface = Print_Iface()
 
     ## Move the cannon ball, using its current velocities.
     #  @param sec the amount of time that has elapsed.
@@ -29,6 +34,8 @@ class Cannonball:
 
         self._x = self._x + dx
         self._y = self._y + dy
+
+        self.print_iface.activate(self._x, self._y)
 
     ## Get the current x position of the ball.
     #  @return the x position of the ball
@@ -61,6 +68,22 @@ class Cannonball:
 
         return xs, ys
 
+
+class Superball(Cannonball):
+    def __init__(self, x):
+        self.remaining_time_till_randomize = 0
+        super().__init__(x)
+        
+    def move(self, sec, grav):
+        self.remaining_time_till_randomize -= sec
+        if self.remaining_time_till_randomize <= 0:
+            self.remaining_time_till_randomize += 0.1
+            self._vx += 2 * (random.random() * 2 - 1)
+            self._vx = max(0, self._vx)
+            self._vy += 0.5 * (random.random() * 2 - 1)
+        super().move(sec, grav)
+        
+
 def run_app():
     st.title("Cannonball Trajectory")
 
@@ -79,7 +102,7 @@ def run_app():
 
     if simulate:
         angle_rad = radians(angle_deg)
-        ball = Cannonball(0)
+        ball = Superball(0)
         xs, ys = ball.shoot(angle_rad, velocity, gravity, step)
 
         if not xs:
